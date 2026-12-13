@@ -1,5 +1,9 @@
 # How the game is wired together
 
+For the full scene/script inventory, current implementation status, known
+placeholders, and a feature implementation workflow, see
+[`PROJECT_GUIDE.md`](./PROJECT_GUIDE.md).
+
 Open **`tsa-26-27-videogame/project.godot`** in Godot. This is now the only project;
 the old `tsa-game-2026/` and `tsa-game-2026-(4.6)/` folders were merged into it.
 
