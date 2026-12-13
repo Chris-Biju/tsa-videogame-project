@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbv7jpom3q6xd"
-path="res://.godot/imported/supermarket.png-426ac1b677ee0ed863416741dbfc0670.ctex"
+uid="uid://c360tgkn2mpl0"
+path="res://.godot/imported/bank.png-36a9117fd840942a1399b6a36ade1b2d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Buildings/supermarket.png"
-dest_files=["res://.godot/imported/supermarket.png-426ac1b677ee0ed863416741dbfc0670.ctex"]
+source_file="res://Assets/Buildings/bank.png"
+dest_files=["res://.godot/imported/bank.png-36a9117fd840942a1399b6a36ade1b2d.ctex"]
 
 [params]
 

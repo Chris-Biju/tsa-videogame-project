@@ -7,6 +7,19 @@ signal selected(tile_position: Vector2i)
 const BUILDING_SCENE = preload("res://Building.tscn")
 const SELECTED_TINT := Color(1.0, 1.0, 0.55)
 
+## Ground picture: the top-left 32x32 square of this sheet. Swap the path or
+## region to change the look of every tile.
+const GROUND_SHEET := "res://Assets/Buildings/alley-tiles.png"
+const GROUND_REGION := Rect2(0, 0, 32, 32)
+
+## Selection frame and the damaged / unstable warning icons.
+const SELECTION_ART := "res://Assets/UI/selection_border.png"
+const DAMAGED_ART := "res://Assets/UI/condition_damaged.png"
+const UNSTABLE_ART := "res://Assets/UI/condition_unstable.png"
+
+## Building pictures already loaded and cropped, keyed by building id.
+static var _art_cache: Dictionary = {}
+
 @export var terrain_texture: Texture2D
 
 var tile_position: Vector2i = Vector2i.ZERO
@@ -19,10 +32,12 @@ var _building_visual = null
 
 
 func _ready() -> void:
-	$TerrainSprite.texture = terrain_texture
+	$TerrainSprite.texture = _make_ground_texture(terrain_texture)
 	$BuildingSprite.visible = false
 	$ConditionIcon.visible = false
 	$SelectionBorder.visible = false
+	if ResourceLoader.exists(SELECTION_ART):
+		$SelectionBorder.texture = load(SELECTION_ART)
 
 
 func set_selected(value: bool) -> void:
@@ -45,12 +60,57 @@ func display_building(id: String, display_name: String, status: String) -> void:
 		_building_visual = BUILDING_SCENE.instantiate()
 		add_child(_building_visual)
 		_building_visual.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_building_visual.setup(id, display_name)
+		_building_visual.setup(id, display_name, _get_building_art(id))
 	building_id = id
 	building_name = display_name
 	building_status = status
 	_building_visual.set_status(status)
+	$ConditionIcon.texture = _condition_art(status)
 	$ConditionIcon.visible = status != GameState.STATUS_OPERATIONAL
+
+
+## Loads Assets/Buildings/<id>.png and crops away its transparent padding so the
+## building fills the tile. Returns null when there is no picture for this id.
+static func _get_building_art(id: String) -> Texture2D:
+	if _art_cache.has(id):
+		return _art_cache[id]
+	var art: Texture2D = null
+	var path := "res://Assets/Buildings/%s.png" % id
+	if ResourceLoader.exists(path):
+		var full: Texture2D = load(path)
+		var used: Rect2i = full.get_image().get_used_rect()
+		if used.size.x > 0 and used.size.y > 0:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = full
+			atlas.region = Rect2(used)
+			art = atlas
+		else:
+			art = full
+	_art_cache[id] = art
+	return art
+
+
+## Warning icon for a damaged or unstable building, or null when there is none.
+static func _condition_art(status: String) -> Texture2D:
+	var path := ""
+	match status:
+		GameState.STATUS_DAMAGED:
+			path = DAMAGED_ART
+		GameState.STATUS_UNSTABLE:
+			path = UNSTABLE_ART
+	if path != "" and ResourceLoader.exists(path):
+		return load(path)
+	return null
+
+
+## The tile's ground picture, or the fallback if the sheet is missing.
+static func _make_ground_texture(fallback: Texture2D) -> Texture2D:
+	if not ResourceLoader.exists(GROUND_SHEET):
+		return fallback
+	var atlas := AtlasTexture.new()
+	atlas.atlas = load(GROUND_SHEET)
+	atlas.region = GROUND_REGION
+	return atlas
 
 
 func clear_building() -> void:

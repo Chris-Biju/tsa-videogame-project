@@ -1,0 +1,16 @@
+TSA Game 2026 - art credits
+
+Original pixel art (drawn for this project, no outside source):
+  Assets/Buildings: factory, bank, garden, spaceport, resource_storage, co2_factory,
+                    the eight *_harvester files and the six *_pump files
+  Assets/Terrain:   ground_flat, water, biomass, rock_ore
+  Assets/UI:        condition_damaged, condition_unstable, selection_border,
+                    resources/*, events/*
+  Assets/Characters/portraits/*
+
+Third-party art (fill in creator, source link and license for each):
+  Assets/Terrain/treepacknewest.png  - https://opengameart.org/sites/default/files/treepacknewest_0.png
+  Assets/Terrain/plants.png, plant repack.png            - TODO
+  Assets/Buildings/future_city_27*.png, alley-tiles.png  - TODO
+  Assets/Buildings/small_home.png and other existing building PNGs - TODO
+  Assets/Characters/spritesheet*.png, All.png, water.png - TODO
