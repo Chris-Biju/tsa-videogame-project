@@ -6,6 +6,11 @@ signal character_confirmed(class_id: String)
 
 const SELECTED_TINT := Color(1.0, 0.9, 0.4)
 
+## Character art: one 128x128 frame per class in a single sprite sheet.
+const PORTRAIT_SHEET := "res://Assets/Characters/spritesheet_512x128.png"
+const PORTRAIT_FRAME := Vector2(128, 128)
+const PORTRAIT_COLUMN := {"commander": 0, "engineer": 1, "scientist": 2, "diplomat": 3}
+
 ## Maps each class id to its card's content container in the scene.
 @onready var cards: Dictionary = {
 	"engineer": $maincontainer/cardscontainer/engineercard/engineercontent,
@@ -23,11 +28,28 @@ func _ready() -> void:
 		var content: Control = cards[class_id]
 		var player_class: Dictionary = ContentDB.get_player_class(class_id)
 		content.get_node("title").text = player_class.get("name", class_id.capitalize())
+		_add_portrait(content, class_id)
 		_add_description(content, player_class)
 		content.get_node("button").pressed.connect(select_character.bind(class_id))
 
 	confirm_button.pressed.connect(confirm_selection)
 	confirm_button.disabled = true
+
+
+## Shows the class's sprite inside the card's grey portrait box.
+func _add_portrait(content: Control, class_id: String) -> void:
+	if not PORTRAIT_COLUMN.has(class_id) or not ResourceLoader.exists(PORTRAIT_SHEET):
+		return
+	var atlas := AtlasTexture.new()
+	atlas.atlas = load(PORTRAIT_SHEET)
+	atlas.region = Rect2(Vector2(PORTRAIT_COLUMN[class_id] * PORTRAIT_FRAME.x, 0), PORTRAIT_FRAME)
+	var art := TextureRect.new()
+	art.texture = atlas
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.get_node("portrait").add_child(art)
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 func _add_description(content: Control, player_class: Dictionary) -> void:

@@ -8,9 +8,61 @@ Original pixel art (drawn for this project, no outside source):
                     resources/*, events/*
   Assets/Characters/portraits/*
 
-Third-party art (fill in creator, source link and license for each):
-  Assets/Terrain/treepacknewest.png  - https://opengameart.org/sites/default/files/treepacknewest_0.png
-  Assets/Terrain/plants.png, plant repack.png            - TODO
-  Assets/Buildings/future_city_27*.png, alley-tiles.png  - TODO
-  Assets/Buildings/small_home.png and other existing building PNGs - TODO
-  Assets/Characters/spritesheet*.png, All.png, water.png - TODO
+Third-party art. Sources are taken from the team design doc ("26-27 TSA Projects",
+asset credit pages). Items marked CONFIRM are not stated in the doc; check the
+source page before the final submission.
+
+  Assets/Buildings/future_city_27.png, future_city_27_gritty.png, future_city_27_slum.png
+      Futuristic City by knekko - https://opengameart.org/content/future-city-27
+      License: CONFIRM on the page (not listed in the doc)
+
+  Assets/Terrain/plants.png, Assets/Buildings/plants.png, Assets/Terrain/plant repack.png
+      [LPC] Flowers / Plants / Fungi / Wood and [LPC] Plant repack
+      by bluecarrot16, Guido Bos, Ivan Voirol (Silver IV), SpiderDave, William.Thompsonj,
+      Yar, Stephen Challener, Open Surge team, Gaurav Munjal, Johann Charlot,
+      Casper Nilsson, Jetrel, Zabin, Hyptosis, Surt, Lanea Zimmerman, George Bailey,
+      ansimuz, Buch and the Open Pixel Project contributors
+      License: CC-BY-SA 3.0 (share-alike applies)
+      CONFIRM which pack each file came from
+
+  Assets/Terrain/treepacknewest.png
+      https://opengameart.org/sites/default/files/treepacknewest_0.png
+      Author and license: CONFIRM (the "Trees & Bushes" pack by ansimuz is CC0 per the doc)
+
+  Assets/Characters/water.png
+      Tileable grass and water - https://opengameart.org/content/tileable-grass-and-water
+      Author and license: CONFIRM
+
+  Assets/Terrain/Aqua Crystal Rock.png
+      Spike aqua crystal w/ rock base - https://opengameart.org/content/spike-aqua-crystal-w-rock-base
+      Author and license: CONFIRM
+
+  Assets/UI/bubble.png
+      Bubble - https://opengameart.org/content/bubble-0
+      Author and license: CONFIRM
+
+  Assets/UI/Cooked Meat.png
+      3 Meat Icons - https://opengameart.org/content/3-meat-icons
+      Author and license: CONFIRM (file is unused; consider deleting)
+
+  Assets/Buildings/spritesheet_buildings_512x384.png, Assets/Characters/spritesheet*.png,
+  Assets/Characters/All.png, Assets/Buildings/alley-tiles.png, Assets/Terrain/Stones_ores_gems_without_grass.png,
+  Assets/UI/icon_stack.png, Assets/Buildings/city.png
+      Source: CONFIRM (not named in the doc; Space Ship Building Bits Vol. 1 by
+      Stephen Challener (Redshrike) is listed there and may be one of these)
+
+  Existing building PNGs (small_home, medium_home, apartment_complex, large_apartment_complex,
+  skyscraper, small_shop, medium_shop, large_shop, park, supermerkado, mine)
+      Made by Dhyan - CONFIRM
+
+Unused junk files (safe to delete): Buildings/Untitled design.png, UI/covid_virus.png,
+  Characters/spritesheet_vehicles_512x640.png
+
+Music and sound credits are on the last asset pages of the design doc (OpenGameArt:
+vitalezzz, Trevor Lentz, migfus20 and others). Several are CC-BY or CC-BY-SA, so the
+authors must be credited if those tracks ship in the game.
+
+Music (in Assets/Audio/Music, played by scripts/music_player.gd):
+  night_lights.mp3        - "Night Lights" by Trevor Lentz (source and license: CONFIRM on OpenGameArt)
+  at_the_end_of_hope.ogg  - "At the end of hope" by Emma_MA vs vitalezzz, https://opengameart.org/content/at-the-end-of-hope - CC0
+  this_sky_of_mine.ogg    - "This Sky of Mine" by Trevor Lentz, https://opengameart.org/content/this-sky-of-mine - CC-BY-SA 3.0 (credit required, share-alike)
