@@ -48,8 +48,13 @@ size_flags_vertical = 3
 custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
 
-[node name="TechList" type="VBoxContainer" parent="Margin/Layout/Columns/TechListPanel"]
+[node name="TechScroll" type="ScrollContainer" parent="Margin/Layout/Columns/TechListPanel"]
 layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="TechList" type="VBoxContainer" parent="Margin/Layout/Columns/TechListPanel/TechScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 
 [node name="DetailsPanel" type="PanelContainer" parent="Margin/Layout/Columns"]
 layout_mode = 2

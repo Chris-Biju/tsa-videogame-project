@@ -21,10 +21,11 @@ func _ready() -> void:
 	screen_manager.screen_shown.connect(_on_screen_shown)
 	resource_report.closed.connect(_on_report_closed)
 	weekly_event_popup.continue_pressed.connect(_on_event_closed)
+	GameState.victory_reached.connect(_show_victory)
 	quest_conversation.quest_accepted.connect(GameState.accept_quest)
 	quest_conversation.quest_declined.connect(GameState.decline_quest)
 
-	screen_manager.show_screen("character_select")
+	screen_manager.show_screen("intro")
 
 
 func _on_screen_shown(screen_name: String, screen: Control) -> void:
@@ -57,6 +58,10 @@ func _on_end_week_requested() -> void:
 func _on_report_closed() -> void:
 	if not _in_week_sequence:
 		return
+	if GameState.has_won:
+		_in_week_sequence = false
+		_show_victory()
+		return
 	if GameState.is_game_over():
 		_in_week_sequence = false
 		GameState.notify("Week %d reached. The Empire will now judge your colony." % GameState.total_weeks)
@@ -65,6 +70,16 @@ func _on_report_closed() -> void:
 		_on_event_closed()
 	else:
 		weekly_event_popup.show_event(GameState.current_event)
+
+
+## Shown when terraforming reaches 100%.
+func _show_victory() -> void:
+	var dialog := AcceptDialog.new()
+	dialog.title = "Victory!"
+	dialog.dialog_text = "The colony is fully terraformed.\nYou finished in week %d of %d." % [GameState.current_week, GameState.total_weeks]
+	dialog.ok_button_text = "Wonderful"
+	add_child(dialog)
+	dialog.popup_centered(Vector2i(480, 160))
 
 
 func _on_event_closed() -> void:

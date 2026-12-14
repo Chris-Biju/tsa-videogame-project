@@ -9,6 +9,7 @@ extends Control
 signal screen_shown(screen_name: String, screen: Control)
 
 const SCREENS: Dictionary = {
+	"intro": preload("res://intro_screen.tscn"),
 	"character_select": preload("res://character_select_screen.tscn"),
 	"colony": preload("res://colony_screen.tscn"),
 	"quests": preload("res://quest_screen.tscn"),

@@ -60,10 +60,7 @@ const CHARACTERS: Array[Dictionary] = [
 	{"id": "surveyor", "name": "Surveyor", "role": "Resource surveyor", "portrait": DEFAULT_PORTRAIT},
 	{"id": "blackstone_rep", "name": "Blackstone Representative", "role": "Corporate representative", "portrait": DEFAULT_PORTRAIT},
 	{"id": "smuggler", "name": "Smuggler", "role": "Informal oxygen trader", "portrait": DEFAULT_PORTRAIT},
-	{"id": "pilot", "name": "Pilot", "role": "Expedition pilot", "portrait": DEFAULT_PORTRAIT},
-	{"id": "banker", "name": "Banker", "role": "Colony lender", "portrait": DEFAULT_PORTRAIT},
 	{"id": "shift_supervisor", "name": "Shift Supervisor", "role": "Worker representative", "portrait": DEFAULT_PORTRAIT},
-	{"id": "baker", "name": "Baker", "role": "Shop owner", "portrait": DEFAULT_PORTRAIT},
 	{"id": "resident", "name": "Resident", "role": "Colony resident", "portrait": DEFAULT_PORTRAIT},
 	{"id": "miner_rep", "name": "Miner Representative", "role": "Mining workforce representative", "portrait": DEFAULT_PORTRAIT},
 	{"id": "empire_rep", "name": "Empire Representative", "role": "Galaktik Empire representative", "portrait": DEFAULT_PORTRAIT}
@@ -79,6 +76,7 @@ const BUILDINGS: Array[Dictionary] = [
 		"name": "Small Home",
 		"category": "housing",
 		"cost": {"kristals": 5, "carbon": 3, "oxygen": 2},
+		"morale_change": 1,
 		"housing_capacity": 4
 	},
 	{
@@ -86,6 +84,7 @@ const BUILDINGS: Array[Dictionary] = [
 		"name": "Medium Home",
 		"category": "housing",
 		"cost": {"kristals": 10, "carbon": 7, "oxygen": 5, "aluminum": 1},
+		"morale_change": 2,
 		"housing_capacity": 10
 	},
 	{
@@ -93,6 +92,7 @@ const BUILDINGS: Array[Dictionary] = [
 		"name": "Apartment Complex",
 		"category": "housing",
 		"cost": {"kristals": 20, "carbon": 15, "oxygen": 10, "aluminum": 8, "copper": 5},
+		"morale_change": 3,
 		"housing_capacity": 25
 	},
 	{
@@ -100,6 +100,7 @@ const BUILDINGS: Array[Dictionary] = [
 		"name": "Large Apartment Complex",
 		"category": "housing",
 		"cost": {"kristals": 40, "carbon": 30, "oxygen": 25, "aluminum": 20, "copper": 15, "iron": 10},
+		"morale_change": 4,
 		"housing_capacity": 75
 	},
 	{
@@ -108,6 +109,7 @@ const BUILDINGS: Array[Dictionary] = [
 		"category": "housing",
 		"owner": "Blackstone",
 		"cost": {"kristals": 80, "carbon": 75, "aluminum": 80, "oxygen": 40, "copper": 30, "iron": 25},
+		"morale_change": 5,
 		"housing_capacity": 200,
 		"output_per_week": 100,
 		"notes": "Blackstone-owned housing. Rent and settlement morale consequences are handled by game rules."
@@ -169,7 +171,7 @@ const BUILDINGS: Array[Dictionary] = [
 		"id": "bank",
 		"name": "Bank",
 		"category": "finance",
-		"purpose": "Increases economic output and offers loans.",
+		"purpose": "Increases economic output.",
 		"cost": {"kristals": 60, "carbon": 15, "iron": 10, "copper": 15, "aluminum": 10},
 		"output_per_week": 40
 	},
@@ -189,15 +191,6 @@ const BUILDINGS: Array[Dictionary] = [
 		"production_per_week": 3,
 		"morale_change": 10
 	},
-	{
-		"id": "spaceport",
-		"name": "Spaceport",
-		"category": "expedition",
-		"purpose": "Enables expeditions for rare materials.",
-		"cost": {"kristals": 150, "carbon": 40, "oxygen": 20, "iron": 30, "copper": 25, "aluminum": 35},
-		"cost_tbd": true
-	},
-
 	{
 		"id": "oxygen_harvester",
 		"name": "Oxygen Harvester",
@@ -276,34 +269,22 @@ const BUILDINGS: Array[Dictionary] = [
 		"cost": {"kristals": 90, "carbon": 30, "oxygen": 10, "iron": 20, "copper": 15, "aluminum": 20},
 		"inputs": {"carbon": 4, "oxygen": 2},
 		"output": {"co2": 0.7}
-	}
-]
-
-
-## Terraform actions. Costs were not specified, so fill these values in later.
-const TERRAFORM_ACTIONS: Array[Dictionary] = [
+	},
 	{
-		"id": "place_water_tile",
-		"name": "Add Water Tile",
+		"id": "water_tile",
+		"name": "Water Tile",
+		"category": "terraforming",
+		"purpose": "Turns this tile into a pool of water.",
 		"cost": {"oxygen": 12, "hydrogen": 12},
-		"cost_tbd": true,
-		"terraform_progress": 2,
-		"inputs": ["oxygen", "hydrogen"]
+		"terraform_progress_once": 2
 	},
 	{
-		"id": "place_biomass_tile",
-		"name": "Add Biomass Tile",
+		"id": "biomass_tile",
+		"name": "Biomass Tile",
+		"category": "terraforming",
+		"purpose": "Turns this tile into growing plant life.",
 		"cost": {"carbon": 10, "oxygen": 8, "hydrogen": 8, "nitrogen": 8},
-		"cost_tbd": true,
-		"terraform_progress": 3,
-		"inputs": ["carbon", "oxygen", "hydrogen", "nitrogen"]
-	},
-	{
-		"id": "increase_temperature",
-		"name": "Increase Temperature",
-		"cost": {},
-		"cost_tbd": true,
-		"temperature_change_per_week": null
+		"terraform_progress_once": 3
 	}
 ]
 
@@ -322,10 +303,7 @@ const VILLAGER_QUESTS: Array[Dictionary] = [
 	{"id": "new_deposit", "character_id": "surveyor", "title": "Strike It Rich", "description": "Surveyors found a Risium deposit, but a rival mining crew is already eyeing it.", "objective": "Build 1 Risium Harvester at the deposit", "deadline_weeks": 2, "reward": "+5 Risium per week", "objective_type": "build", "target": "risium_harvester", "amount": 1},
 	{"id": "landlord_offer", "character_id": "blackstone_rep", "title": "The Landlord's Offer", "description": "Blackstone will fund a Skyscraper if you let them raise rents. The settlements won't like it.", "objective": "Build 1 Skyscraper", "deadline_weeks": 6, "reward": "50 Kristals and +100 output, but -20 morale in the settlements", "objective_type": "choice_and_build", "target": "skyscraper", "amount": 1, "reward_effects": {"kristals": 50, "morale": -20}},
 	{"id": "underground_trade", "character_id": "smuggler", "title": "No Questions Asked", "description": "A smuggler offers cheap oxygen cylinders to the squatters. It's illegal, but it works.", "objective": "Decide to allow, shut down, or tax the smuggling operation", "deadline_weeks": 2, "reward": "Depends on your choice: +10 morale, +10 citizen trust, or 20 Kristals", "objective_type": "choice"},
-	{"id": "spaceport_gamble", "character_id": "pilot", "title": "Into the Void", "description": "A pilot proposes an expedition for rare materials. It could pay off big or lose everything.", "objective": "Fund 1 Spaceport expedition with 10 Aluminum and 10 Hydrogen", "deadline_weeks": 4, "reward": "1 rare tech component", "objective_type": "expedition", "target": "spaceport", "inputs": {"aluminum": 10, "hydrogen": 10}},
-	{"id": "bank_loan", "character_id": "banker", "title": "Borrowed Time", "description": "The banker offers fast cash at a high interest rate, due in 8 weeks.", "objective": "Accept the loan and repay it in full", "deadline_weeks": 8, "reward": "40 Kristals upfront to build faster", "objective_type": "loan"},
 	{"id": "shift_burnout", "character_id": "shift_supervisor", "title": "Running on Empty", "description": "The shift supervisor says the workers are exhausted and a strike is likely.", "objective": "Build 1 Medium Shop or choose shorter shifts", "deadline_weeks": 3, "reward": "+15 morale and +10 output for 4 weeks", "objective_type": "choice", "reward_effects": {"morale": 15}},
-	{"id": "bigger_kitchen", "character_id": "baker", "title": "A Bigger Kitchen", "description": "A baker wants to expand into a larger shop but can't afford the aluminum.", "objective": "Choose to give a loan, build it yourself as a partner, or decline", "deadline_weeks": 4, "reward": "Loan: interest income. Partnership: you build the shop and take 20% of its output. Decline: nothing.", "objective_type": "choice"},
 	{"id": "water_rations", "character_id": "resident", "title": "Dry Taps", "description": "Residents report that the water supply is running thin and tempers are rising.", "objective": "Place 2 water tiles using Oxygen and Hydrogen", "deadline_weeks": 3, "reward": "+10 morale and 5 Kristals from grateful shopkeepers", "objective_type": "terraform", "target": "place_water_tile", "amount": 2, "reward_effects": {"morale": 10, "kristals": 5}},
 	{"id": "miners_union", "character_id": "miner_rep", "title": "Safety First", "description": "The miners want a union and better safety gear after too many close calls.", "objective": "Recognize the union or spend 10 Iron and 5 Aluminum on gear upgrades", "deadline_weeks": 4, "reward": "+15 morale and fewer accidents for 6 weeks", "objective_type": "choice", "reward_effects": {"morale": 15}},
 	{"id": "festival_day", "character_id": "shop_owner", "title": "A Reason to Celebrate", "description": "Shop owners want to throw a colony-wide festival to lift everyone's spirits.", "objective": "Spend 10 Kristals and 5 Hydrogen on a festival", "deadline_weeks": 2, "reward": "+20 morale for 3 weeks", "objective_type": "spend_resources", "inputs": {"kristals": 10, "hydrogen": 5}, "reward_effects": {"morale": 20}}
@@ -418,33 +396,12 @@ const QUEST_DIALOGUE: Dictionary = {
 		{"speaker": "You", "text": "This could help people, but it could also cause trouble."},
 		{"speaker": "Smuggler", "text": "Then decide what matters more: stopping me, taxing the trade, or letting it continue."}
 	],
-	"spaceport_gamble": [
-		{"speaker": "Pilot", "text": "I've got a route to an uncharted moon with rare materials."},
-		{"speaker": "You", "text": "What makes the trip a gamble?"},
-		{"speaker": "Pilot", "text": "The route is rough, and we haven't tested the landing site. We could return with something valuable—or lose the supplies."},
-		{"speaker": "You", "text": "What do you need to launch?"},
-		{"speaker": "Pilot", "text": "A Spaceport expedition, plus ten Aluminum and ten Hydrogen for the ship. Then we take our chances."}
-	],
-	"bank_loan": [
-		{"speaker": "Banker", "text": "Your colony could grow faster with a little capital up front."},
-		{"speaker": "You", "text": "You're offering us a loan?"},
-		{"speaker": "Banker", "text": "Forty Kristals now. Repayment is due in eight weeks, with interest."},
-		{"speaker": "You", "text": "And if we can't repay it?"},
-		{"speaker": "Banker", "text": "Then the debt grows. It is a useful opportunity, provided you can manage the risk."}
-	],
 	"shift_burnout": [
 		{"speaker": "Shift Supervisor", "text": "The workers are exhausted. Several have asked to stop taking extra shifts."},
 		{"speaker": "You", "text": "Is it bad enough that they'll walk out?"},
 		{"speaker": "Shift Supervisor", "text": "Some are already talking about a strike. They're tired of finishing a shift with nowhere to eat or rest."},
 		{"speaker": "You", "text": "What can we offer them?"},
 		{"speaker": "Shift Supervisor", "text": "A Medium Shop would help. Or we could shorten the shifts and give people more time to recover."}
-	],
-	"bigger_kitchen": [
-		{"speaker": "Baker", "text": "My little shop is doing well, but I can't afford the materials to expand the kitchen."},
-		{"speaker": "You", "text": "What kind of help are you asking for?"},
-		{"speaker": "Baker", "text": "You could lend me the money, build the larger shop with me, or let me stay small."},
-		{"speaker": "You", "text": "What would each option mean for the colony?"},
-		{"speaker": "Baker", "text": "A loan earns interest. A partnership gives you a share of the shop's output. If you decline, I'll keep working with what I have."}
 	],
 	"water_rations": [
 		{"speaker": "Resident", "text": "The taps are running low again. People are starting to argue over water."},
@@ -522,7 +479,17 @@ const WEEKLY_EVENTS: Array[Dictionary] = [
 const TECHNOLOGIES: Array[Dictionary] = [
 	{"id": "advanced_oxygen", "name": "Advanced Oxygen Systems", "description": "Unlocks improved Oxygen Pumps.", "cost": {"kristals": 60, "iron": 8, "copper": 8}, "unlocks": ["medium_oxygen_pump", "large_oxygen_pump"]},
 	{"id": "atmospheric_engineering", "name": "Atmospheric Engineering", "description": "Unlocks more advanced atmospheric terraforming.", "cost": {"kristals": 120, "iron": 15, "copper": 15, "aluminum": 15}, "unlocks": ["co2_factory", "medium_nitrogen_pump", "large_nitrogen_pump"]},
-	{"id": "expedition_planning", "name": "Expedition Planning", "description": "Improves the colony's ability to fund and run expeditions.", "cost": {"kristals": 90, "carbon": 10, "copper": 10, "aluminum": 10}, "cost_tbd": true, "unlocks": ["spaceport"]}
+	{"id": "harvester_output_1", "name": "Improved Extraction", "description": "Better drills and sorting for every harvester.", "cost": {"kristals": 80, "iron": 8, "copper": 8}, "effects": {"harvester_output": 0.2}, "effect_text": "Effect: harvesters make 20% more."},
+	{"id": "harvester_output_2", "name": "Deep Extraction", "description": "Reach richer veins with every harvester.", "cost": {"kristals": 180, "iron": 15, "copper": 15, "aluminum": 10}, "effects": {"harvester_output": 0.25}, "effect_text": "Effect: harvesters make another 25% more.", "requires": "harvester_output_1"},
+	{"id": "terraform_efficiency_1", "name": "Atmospheric Catalysts", "description": "Catalysts make every terraforming step count for more.", "cost": {"kristals": 100, "hydrogen": 6, "aluminum": 8}, "effects": {"terraform_efficiency": 0.15}, "effect_text": "Effect: +15% terraform progress from pumps, the CO2 Factory and tiles."},
+	{"id": "terraform_efficiency_2", "name": "Planetary Engineering", "description": "Large-scale planning for the whole atmosphere.", "cost": {"kristals": 220, "hydrogen": 12, "copper": 10, "aluminum": 15}, "effects": {"terraform_efficiency": 0.2}, "effect_text": "Effect: another +20% terraform progress.", "requires": "terraform_efficiency_1"},
+	{"id": "cheaper_materials_1", "name": "Salvage Methods", "description": "Reuse scrap so buildings need fewer raw materials.", "cost": {"kristals": 70, "carbon": 8, "iron": 6}, "effects": {"material_discount": 0.1}, "effect_text": "Effect: buildings cost 10% fewer materials (not Kristals)."},
+	{"id": "cheaper_materials_2", "name": "Modular Construction", "description": "Prefabricated parts waste almost nothing.", "cost": {"kristals": 150, "carbon": 15, "iron": 12, "aluminum": 10}, "effects": {"material_discount": 0.1}, "effect_text": "Effect: buildings cost another 10% fewer materials.", "requires": "cheaper_materials_1"},
+	{"id": "cheaper_kristals_1", "name": "Bulk Contracts", "description": "Buy construction work in bulk.", "cost": {"kristals": 90, "copper": 6, "aluminum": 6}, "effects": {"kristal_discount": 0.1}, "effect_text": "Effect: buildings cost 10% fewer Kristals."},
+	{"id": "cheaper_kristals_2", "name": "Colony Credit", "description": "Cheap credit for builders across the colony.", "cost": {"kristals": 200, "copper": 12, "aluminum": 12}, "effects": {"kristal_discount": 0.1}, "effect_text": "Effect: buildings cost another 10% fewer Kristals.", "requires": "cheaper_kristals_1"},
+	{"id": "housing_morale", "name": "Comfortable Homes", "description": "Better insulation and furniture for every home.", "cost": {"kristals": 60, "carbon": 10, "aluminum": 6}, "effects": {"housing_morale": 0.5}, "effect_text": "Effect: homes give 50% more morale when built."},
+	{"id": "park_morale", "name": "Green Spaces", "description": "Landscaping that makes parks and gardens feel alive.", "cost": {"kristals": 70, "carbon": 8, "hydrogen": 6}, "effects": {"park_morale": 0.5}, "effect_text": "Effect: parks and gardens give 50% more morale when built."},
+	{"id": "shop_income", "name": "Trade Routes", "description": "Regular trade brings more customers to every shop.", "cost": {"kristals": 80, "iron": 6, "copper": 8}, "effects": {"shop_income": 0.25}, "effect_text": "Effect: shops make 25% more Kristals."}
 ]
 
 
@@ -586,8 +553,8 @@ const STARTING_STATE: Dictionary = {
 }
 
 ## Colony map size in tiles.
-const MAP_COLUMNS: int = 6
-const MAP_ROWS: int = 5
+const MAP_COLUMNS: int = 10
+const MAP_ROWS: int = 8
 
 ## Only the top-left OPEN_COLUMNS x OPEN_ROWS tiles are open at the start. The
 ## rest are bought one at a time, next to land that is already open.
@@ -596,7 +563,9 @@ const OPEN_ROWS: int = 4
 ## The Nth bought tile costs TILE_PRICE_KRISTALS + TILE_PRICE_STEP * (tiles already
 ## bought) Kristals, plus the materials below every time.
 const TILE_PRICE_KRISTALS: int = 40
-const TILE_PRICE_STEP: int = 20
+const TILE_PRICE_STEP: int = 12
+## The price stops rising here.
+const TILE_PRICE_MAX: int = 250
 const TILE_PRICE_MATERIALS: Dictionary = {"carbon": 5, "iron": 3}
 const DEFAULT_TERRAIN: String = "Flat"
 
@@ -612,6 +581,14 @@ const SHORTAGE_MORALE_PENALTY: int = 10
 ## Risium quota results. The quota amount itself comes from make_risium_quest().
 const QUOTA_SUCCESS_EFFECTS: Dictionary = {"kristals": 10, "xp": 10}
 const QUOTA_FAILURE_EFFECTS: Dictionary = {"morale": -10}
+## The Risium quota only starts in this week, at this amount, and grows each week.
+const QUOTA_START_WEEK: int = 9
+const QUOTA_START_AMOUNT: int = 15
+const QUOTA_INCREASE_PER_WEEK: int = 2
+## Missing a quota puts the colony under Empire sanctions: building output and
+## terraforming are multiplied by QUOTA_DEBUFF_OUTPUT for this many weeks.
+const QUOTA_DEBUFF_WEEKS: int = 2
+const QUOTA_DEBUFF_OUTPUT: float = 0.75
 
 ## Applied when an accepted villager quest passes its deadline unfinished.
 const QUEST_FAILURE_EFFECTS: Dictionary = {"morale": -5}
@@ -679,9 +656,9 @@ func get_random_weekly_event(excluded_ids: Array = []) -> Dictionary:
 
 
 func make_risium_quest(week: int) -> Dictionary:
-	var starting_quota: int = 3
-	var increase_per_week: int = 2
-	var amount: int = starting_quota + ((week - 1) * increase_per_week)
+	if week < QUOTA_START_WEEK:
+		return {}
+	var amount: int = QUOTA_START_AMOUNT + ((week - QUOTA_START_WEEK) * QUOTA_INCREASE_PER_WEEK)
 
 	return {
 		"id": "risium_quota_week_%d" % week,

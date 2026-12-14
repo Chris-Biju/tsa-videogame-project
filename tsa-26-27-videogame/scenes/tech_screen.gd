@@ -6,7 +6,7 @@ signal navigate_requested(screen_name: String)
 
 const DETAILS := "Margin/Layout/Columns/DetailsPanel/Details/"
 
-@onready var tech_list: VBoxContainer = $Margin/Layout/Columns/TechListPanel/TechList
+@onready var tech_list: VBoxContainer = $Margin/Layout/Columns/TechListPanel/TechScroll/TechList
 @onready var name_label: Label = get_node(DETAILS + "NameLabel")
 @onready var description_label: Label = get_node(DETAILS + "DescriptionLabel")
 @onready var cost_label: Label = get_node(DETAILS + "CostLabel")
@@ -62,7 +62,10 @@ func show_tech(tech_id: String) -> void:
 	var unlock_names: PackedStringArray = []
 	for building_id in tech.get("unlocks", []):
 		unlock_names.append(ContentDB.get_building_by_id(building_id).get("name", building_id))
-	unlocks_label.text = "Unlocks: " + ", ".join(unlock_names)
+	if unlock_names.is_empty():
+		unlocks_label.text = str(tech.get("effect_text", ""))
+	else:
+		unlocks_label.text = "Unlocks: " + ", ".join(unlock_names)
 
 	var reason: String = GameState.get_research_block_reason(tech_id)
 	research_button.disabled = reason != ""

@@ -87,7 +87,7 @@ func update_status(status: Dictionary) -> void:
 	$HBoxContainer/LevelLabel.text = "Level %s (%s/%s XP)" % [status.get("level", 1), status.get("xp", 0), status.get("xp_needed", 0)]
 	for id in _resource_labels:
 		_resource_labels[id].text = "%s: %s" % [id.capitalize(), status.get(id, 0)]
-	$HBoxContainer/PopulationLabel.text = "Population: %s (housing %s)" % [status.get("population", 0), status.get("housing", 0)]
+	$HBoxContainer/PopulationLabel.text = "Population: %s" % status.get("population", 0)
 	$HBoxContainer/MoraleLabel.text = "Morale: %s" % status.get("morale", 0)
 
 	var warning: String = status.get("warning", "")

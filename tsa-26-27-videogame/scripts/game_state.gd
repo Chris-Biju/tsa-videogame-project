@@ -10,6 +10,8 @@ extends Node
 ##     screen redraws itself from GameState.
 
 signal state_changed
+## Emitted when terraforming hits 100% outside of End Week (e.g. placing a tile).
+signal victory_reached
 signal notification_requested(message: String)
 signal level_up(new_level: int, bonus_name: String, bonus_amount: float)
 
@@ -47,6 +49,10 @@ var next_building_uid: int = 1
 var bought_tiles: Array[Vector2i] = []
 var researched_techs: Array[String] = []
 var terraform_progress: float = 0.0
+## True once the colony is fully terraformed. That ends the game as a win.
+var has_won: bool = false
+## Weeks of Empire sanctions left after a missed Risium quota.
+var quota_debuff_weeks: int = 0
 
 # Quests and events
 ## Accepted villager quests plus this week's Risium quota.
@@ -87,12 +93,14 @@ func start_new_game(class_id: String) -> void:
 	next_building_uid = 1
 	researched_techs.clear()
 	terraform_progress = 0.0
+	has_won = false
+	quota_debuff_weeks = 0
 
 	active_quests.clear()
 	finished_quests.clear()
 	current_event = {}
 	week_reports.clear()
-	active_quests.append(_make_quota_quest(current_week))
+	_add_quota_for_week(current_week)
 
 	state_changed.emit()
 
@@ -105,7 +113,15 @@ func start_preview_game_if_needed() -> void:
 
 
 func is_game_over() -> bool:
-	return has_started and current_week > total_weeks
+	return has_started and (has_won or current_week > total_weeks)
+
+
+## Sets has_won when terraforming has reached 100. Returns true if the colony just won.
+func _check_victory() -> bool:
+	if has_won or terraform_progress < 100.0:
+		return false
+	has_won = true
+	return true
 
 
 # ---------------------------------------------------------------------------
@@ -181,7 +197,7 @@ func is_tile_unlocked(position: Vector2i) -> bool:
 ## What the next tile costs. It rises with every tile bought.
 func get_tile_price() -> Dictionary:
 	var price: Dictionary = ContentDB.TILE_PRICE_MATERIALS.duplicate()
-	price["kristals"] = ContentDB.TILE_PRICE_KRISTALS + ContentDB.TILE_PRICE_STEP * bought_tiles.size()
+	price["kristals"] = mini(ContentDB.TILE_PRICE_MAX, ContentDB.TILE_PRICE_KRISTALS + ContentDB.TILE_PRICE_STEP * bought_tiles.size())
 	return price
 
 
@@ -236,14 +252,6 @@ func count_buildings(building_id: String) -> int:
 	return count
 
 
-func get_housing_capacity() -> int:
-	var capacity: int = 0
-	for instance in buildings:
-		var definition: Dictionary = ContentDB.get_building_by_id(instance["building_id"])
-		capacity += _num(definition.get("housing_capacity"))
-	return capacity
-
-
 func is_building_unlocked(building_id: String) -> bool:
 	return get_required_tech(building_id).is_empty()
 
@@ -274,7 +282,7 @@ func get_build_block_reason(building_id: String, position: Vector2i) -> String:
 			return "That tile is locked. Buy it first."
 		if not get_building_at(position).is_empty():
 			return "That tile already has a building."
-	var missing: Dictionary = get_missing_resources(definition.get("cost", {}))
+	var missing: Dictionary = get_missing_resources(get_building_cost(definition))
 	if not missing.is_empty():
 		return "Need %s more." % ContentDB.format_cost(missing)
 	return ""
@@ -288,7 +296,7 @@ func try_place_building(building_id: String, position: Vector2i) -> bool:
 		return false
 
 	var definition: Dictionary = ContentDB.get_building_by_id(building_id)
-	_spend(definition.get("cost", {}))
+	_spend(get_building_cost(definition))
 	buildings.append({
 		"uid": next_building_uid,
 		"building_id": building_id,
@@ -299,12 +307,55 @@ func try_place_building(building_id: String, position: Vector2i) -> bool:
 	next_building_uid += 1
 
 	# Shops and similar buildings give their morale bonus once, when built.
-	change_morale(_num(definition.get("morale_change")))
+	change_morale(_get_build_morale(definition))
+
+	# Water and biomass tiles add terraform progress once, when built.
+	var tile_progress: float = _num(definition.get("terraform_progress_once")) * (1.0 + get_tech_bonus("terraform_efficiency"))
+	if tile_progress > 0.0:
+		terraform_progress = minf(100.0, terraform_progress + tile_progress)
+		notify("Terraforming: +%.1f (now %.1f of 100)." % [tile_progress, terraform_progress])
+	var won_now: bool = _check_victory()
+
 	notify("Built %s." % definition.get("name", building_id))
 	_on_building_built(building_id)
 	add_xp(ContentDB.BUILD_XP)
 	state_changed.emit()
+	if won_now:
+		victory_reached.emit()
 	return true
+
+
+## Sum of one effect (e.g. "shop_income") over every researched tech.
+func get_tech_bonus(effect: String) -> float:
+	var total: float = 0.0
+	for tech_id in researched_techs:
+		var tech: Dictionary = ContentDB.get_technology_by_id(tech_id)
+		total += float(tech.get("effects", {}).get(effect, 0.0))
+	return total
+
+
+## What a building really costs after research discounts. Kristals and
+## materials have separate discounts, capped at 50% each.
+func get_building_cost(definition: Dictionary) -> Dictionary:
+	var kristal_discount: float = minf(0.5, get_tech_bonus("kristal_discount"))
+	var material_discount: float = minf(0.5, get_tech_bonus("material_discount"))
+	var cost: Dictionary = {}
+	for resource_id in definition.get("cost", {}):
+		var base: int = int(definition["cost"][resource_id])
+		var discount: float = kristal_discount if resource_id == "kristals" else material_discount
+		cost[resource_id] = maxi(1, int(ceil(base * (1.0 - discount)))) if base > 0 else 0
+	return cost
+
+
+## One-time morale for a new building, including research bonuses.
+func _get_build_morale(definition: Dictionary) -> int:
+	var base: int = _num(definition.get("morale_change"))
+	var bonus: float = 0.0
+	if definition.get("category", "") == "housing":
+		bonus = get_tech_bonus("housing_morale")
+	elif definition.get("id", "") in ["park", "garden"]:
+		bonus = get_tech_bonus("park_morale")
+	return int(ceil(base * (1.0 + bonus))) if base > 0 else base
 
 
 func get_repair_cost(instance: Dictionary) -> Dictionary:
@@ -342,10 +393,14 @@ func get_weekly_production() -> Dictionary:
 		var definition: Dictionary = ContentDB.get_building_by_id(instance["building_id"])
 		# Economic output is paid in Kristals.
 		var output: int = _num(definition.get("output_per_week"))
+		if definition.get("category", "") == "commerce":
+			output = int(round(output * (1.0 + get_tech_bonus("shop_income"))))
 		if output > 0:
 			production["kristals"] = int(production.get("kristals", 0)) + output
 		var produced_resource: String = str(definition.get("resource_produced", ""))
 		var amount: int = _num(definition.get("production_per_week"))
+		if definition.get("category", "") == "resource_gathering":
+			amount = int(round(amount * (1.0 + get_tech_bonus("harvester_output"))))
 		if produced_resource != "" and amount > 0:
 			production[produced_resource] = int(production.get(produced_resource, 0)) + amount
 		# Buildings that make several resources at once (Factory) list them here.
@@ -378,7 +433,7 @@ func _run_terraformers() -> float:
 			gained += float(output)
 		else:
 			gained += float(factory_output.get("co2", 0.0))
-	return gained
+	return gained * (1.0 + get_tech_bonus("terraform_efficiency"))
 
 
 # ---------------------------------------------------------------------------
@@ -391,6 +446,9 @@ func get_research_block_reason(tech_id: String) -> String:
 		return "Unknown technology."
 	if tech_id in researched_techs:
 		return "Already researched."
+	var required_id: String = str(tech.get("requires", ""))
+	if required_id != "" and required_id not in researched_techs:
+		return "Requires research: %s." % ContentDB.get_technology_by_id(required_id).get("name", required_id)
 	if tech.get("cost_tbd", false):
 		return "Cost not designed yet."
 	var missing: Dictionary = get_missing_resources(tech.get("cost", {}))
@@ -419,11 +477,20 @@ func try_research(tech_id: String) -> bool:
 
 func _make_quota_quest(week: int) -> Dictionary:
 	var quest: Dictionary = ContentDB.make_risium_quest(week)
+	if quest.is_empty():
+		return {}
 	quest["kind"] = "quota"
 	quest["status"] = "active"
 	quest["accepted_week"] = week
 	quest["deadline_week"] = week
 	return quest
+
+
+## The quota only exists from ContentDB.QUOTA_START_WEEK on.
+func _add_quota_for_week(week: int) -> void:
+	var quest: Dictionary = _make_quota_quest(week)
+	if not quest.is_empty():
+		active_quests.append(quest)
 
 
 func get_quota_quest() -> Dictionary:
@@ -597,6 +664,8 @@ func add_xp(amount: int) -> void:
 func get_week_block_reason() -> String:
 	if not has_started:
 		return "No game in progress."
+	if has_won:
+		return "The colony is fully terraformed. You won!"
 	if is_game_over():
 		return "The colony's deadline has passed."
 	return ""
@@ -610,6 +679,12 @@ func advance_week() -> Dictionary:
 
 	# 1. Production from buildings and outside support.
 	var income: Dictionary = get_weekly_production()
+	var output_multiplier: float = 1.0
+	if quota_debuff_weeks > 0:
+		output_multiplier = ContentDB.QUOTA_DEBUFF_OUTPUT
+		for resource_id in income:
+			income[resource_id] = int(floor(float(income[resource_id]) * output_multiplier))
+		lines.append("Empire sanctions: building output and terraforming are reduced by %d%% this week." % int(round((1.0 - output_multiplier) * 100.0)))
 	for resource_id in ContentDB.WEEKLY_SUPPLY:
 		if current_event.get("effect_type", "") == "pause_external_delivery" \
 				and current_event.get("resource", "") == resource_id:
@@ -620,10 +695,14 @@ func advance_week() -> Dictionary:
 	report["income"] = income
 	lines.append("Income: %s" % ContentDB.format_cost(income))
 
-	var terraform_gain: float = _run_terraformers()
+	var terraform_gain: float = _run_terraformers() * output_multiplier
+	if quota_debuff_weeks > 0:
+		quota_debuff_weeks -= 1
 	if terraform_gain > 0.0:
 		terraform_progress = minf(100.0, terraform_progress + terraform_gain)
 		lines.append("Terraforming: +%.1f (now %.1f of 100)." % [terraform_gain, terraform_progress])
+	if _check_victory():
+		lines.append("The colony is fully terraformed. You win!")
 
 	# 2. Upkeep. Shortages hurt morale.
 	var upkeep: Dictionary = ContentDB.WEEKLY_UPKEEP
@@ -645,7 +724,11 @@ func advance_week() -> Dictionary:
 			lines.append("Risium quota met: delivered %d. %s" % [amount, ContentDB.format_effects(ContentDB.QUOTA_SUCCESS_EFFECTS)])
 		else:
 			_finish_quest(quota, false)
+			quota_debuff_weeks = ContentDB.QUOTA_DEBUFF_WEEKS
+			lines.append("Empire sanctions for %d weeks: building output and terraforming -%d%%." % [ContentDB.QUOTA_DEBUFF_WEEKS, int(round((1.0 - ContentDB.QUOTA_DEBUFF_OUTPUT) * 100.0))])
 			lines.append("Risium quota MISSED (needed %d, had %d). %s" % [amount, get_resource("risium"), ContentDB.format_effects(ContentDB.QUOTA_FAILURE_EFFECTS)])
+	elif current_week < ContentDB.QUOTA_START_WEEK:
+		lines.append("No Risium quota yet. It starts in week %d." % ContentDB.QUOTA_START_WEEK)
 
 	# 4. Quest deadlines.
 	for quest in active_quests.duplicate():
@@ -656,10 +739,11 @@ func advance_week() -> Dictionary:
 	# 5. Start the next week: new quota, new event.
 	current_week += 1
 	if is_game_over():
-		lines.append("The Empire's deadline has arrived.")
+		if not has_won:
+			lines.append("The Empire's deadline has arrived.")
 		current_event = {}
 	else:
-		active_quests.append(_make_quota_quest(current_week))
+		_add_quota_for_week(current_week)
 		_roll_weekly_event()
 		if not current_event.is_empty():
 			lines.append("New event: %s" % current_event.get("title", ""))
@@ -730,7 +814,6 @@ func get_status() -> Dictionary:
 	status["current_week"] = current_week
 	status["remaining_weeks"] = max(0, total_weeks - current_week)
 	status["population"] = population
-	status["housing"] = get_housing_capacity()
 	status["morale"] = morale
 	status["level"] = level
 	status["xp"] = xp
@@ -745,6 +828,8 @@ func get_warning() -> String:
 	var quota: Dictionary = get_quota_quest()
 	if not quota.is_empty() and get_resource("risium") < int(quota.get("amount", 0)):
 		return "Quota: need %d Risium!" % int(quota.get("amount", 0))
+	if quota_debuff_weeks > 0:
+		return "Empire sanctions: output -%d%% (%d wk left)" % [int(round((1.0 - ContentDB.QUOTA_DEBUFF_OUTPUT) * 100.0)), quota_debuff_weeks]
 	for resource_id in ContentDB.WEEKLY_UPKEEP:
 		if get_resource(resource_id) < int(ContentDB.WEEKLY_UPKEEP[resource_id]):
 			return "%s running out!" % ContentDB.get_resource_name(resource_id)

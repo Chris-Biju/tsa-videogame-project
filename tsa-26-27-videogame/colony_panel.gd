@@ -100,14 +100,14 @@ static func describe_building(definition: Dictionary, instance: Dictionary = {})
 	lines.append("Category: %s" % str(definition.get("category", "")).capitalize())
 	if not instance.is_empty():
 		lines.append("Status: %s" % str(instance.get("status", "")).capitalize())
-	if definition.get("housing_capacity") != null:
-		lines.append("Houses %d people" % int(definition["housing_capacity"]))
 	if definition.get("output_per_week") != null:
 		lines.append("+%d Kristals per week" % int(definition["output_per_week"]))
 	if definition.get("resource_produced") != null and definition.get("production_per_week") != null:
 		lines.append("+%d %s per week" % [int(definition["production_per_week"]), ContentDB.get_resource_name(definition["resource_produced"])])
 	if definition.get("morale_change") != null:
 		lines.append("+%d morale when built" % int(definition["morale_change"]))
+	if definition.get("terraform_progress_once") != null:
+		lines.append("+%s terraform progress when built" % str(definition["terraform_progress_once"]))
 	if definition.get("atmosphere_output") != null:
 		lines.append("+%s terraform progress per week" % str(definition["atmosphere_output"]))
 	if definition.get("output") is Dictionary:

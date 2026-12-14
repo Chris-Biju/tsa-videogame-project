@@ -55,7 +55,7 @@ func _populate_buildings(tile_position: Vector2i) -> void:
 		if definition.get("cost_tbd", false):
 			button.text = "%s - cost TBD" % definition["name"]
 		else:
-			button.text = "%s - %s" % [definition["name"], ContentDB.format_cost(definition.get("cost", {}))]
+			button.text = "%s - %s" % [definition["name"], ContentDB.format_cost(GameState.get_building_cost(definition))]
 		if effects != "":
 			button.text += "\n   " + effects
 		if reason != "":

@@ -7,10 +7,10 @@ signal selected(tile_position: Vector2i)
 const BUILDING_SCENE = preload("res://Building.tscn")
 const SELECTED_TINT := Color(1.0, 1.0, 0.55)
 
-## Ground picture: the top-left 32x32 square of this sheet. Swap the path or
-## region to change the look of every tile.
-const GROUND_SHEET := "res://Assets/Buildings/alley-tiles.png"
-const GROUND_REGION := Rect2(0, 0, 32, 32)
+## Moon ground: moon_ground.png holds two 128x128 looks side by side. Swap the path
+## to change the look of every tile.
+const GROUND_SHEET := "res://Assets/Terrain/moon_ground.png"
+const GROUND_CELL := 128
 
 ## Selection frame and the damaged / unstable warning icons.
 const SELECTION_ART := "res://Assets/UI/selection_border.png"
@@ -36,7 +36,7 @@ var _building_visual = null
 
 
 func _ready() -> void:
-	$TerrainSprite.texture = _make_ground_texture(terrain_texture)
+	$TerrainSprite.texture = _make_ground_texture(terrain_texture, _ground_variant())
 	$BuildingSprite.visible = false
 	$ConditionIcon.visible = false
 	$SelectionBorder.visible = false
@@ -52,7 +52,7 @@ func set_locked(value: bool) -> void:
 	if value and ResourceLoader.exists(LOCKED_ART):
 		$TerrainSprite.texture = load(LOCKED_ART)
 	else:
-		$TerrainSprite.texture = _make_ground_texture(terrain_texture)
+		$TerrainSprite.texture = _make_ground_texture(terrain_texture, _ground_variant())
 
 
 func set_selected(value: bool) -> void:
@@ -119,12 +119,17 @@ static func _condition_art(status: String) -> Texture2D:
 
 
 ## The tile's ground picture, or the fallback if the sheet is missing.
-static func _make_ground_texture(fallback: Texture2D) -> Texture2D:
+## Two moon looks, mixed so neighbouring tiles differ.
+func _ground_variant() -> int:
+	return (tile_position.x * 3 + tile_position.y * 5) % 2
+
+
+static func _make_ground_texture(fallback: Texture2D, variant: int = 0) -> Texture2D:
 	if not ResourceLoader.exists(GROUND_SHEET):
 		return fallback
 	var atlas := AtlasTexture.new()
 	atlas.atlas = load(GROUND_SHEET)
-	atlas.region = GROUND_REGION
+	atlas.region = Rect2(variant * GROUND_CELL, 0, GROUND_CELL, GROUND_CELL)
 	return atlas
 
 
