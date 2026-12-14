@@ -108,6 +108,11 @@ func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
 	var inside: bool = get_global_rect().has_point(get_global_mouse_position())
+	# Don't zoom or drag the map while the mouse is over a menu or popup on top of it
+	# (for example the build menu list, which needs the wheel to scroll).
+	var hovered: Control = get_viewport().gui_get_hovered_control()
+	if hovered != null and hovered != self and not is_ancestor_of(hovered):
+		inside = false
 	if event is InputEventMouseButton:
 		var mouse_button := event as InputEventMouseButton
 		if mouse_button.button_index == MOUSE_BUTTON_WHEEL_UP and mouse_button.pressed and inside:

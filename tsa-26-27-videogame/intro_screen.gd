@@ -6,7 +6,7 @@ signal navigate_requested(screen_name: String)
 const PAGES: Array[Dictionary] = [
 	{
 		"title": "The Empire's Hunger",
-		"text": "The Galaktik Empire has spread across the stars, but its engines run on one thing: Risium. When the last rich veins on the old worlds ran dry, the Empire sent colony ships to the edge of known space."
+		"text": "The Galactic Empire has spread across the stars, but its engines run on one thing: Risium. When the last rich veins on the old worlds ran dry, the Empire sent colony ships to the edge of known space."
 	},
 	{
 		"title": "A Cold, Silent Moon",
@@ -18,7 +18,7 @@ const PAGES: Array[Dictionary] = [
 	},
 	{
 		"title": "Who Will You Become?",
-		"text": "Not everyone wants the same future. Blackstone wants rent, the miners want safety, and the settlers just want to breathe. Build, research, listen to your people, and choose what kind of leader you will be."
+		"text": "Not everyone wants the same future. Moonrock wants rent, the miners want safety, and the settlers just want to breathe. Build, research, listen to your people, and choose what kind of leader you will be."
 	}
 ]
 

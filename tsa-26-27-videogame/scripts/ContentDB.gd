@@ -58,12 +58,12 @@ const CHARACTERS: Array[Dictionary] = [
 	{"id": "safety_engineer", "name": "Safety Engineer", "role": "Colony engineer", "portrait": DEFAULT_PORTRAIT},
 	{"id": "concerned_resident", "name": "Concerned Resident", "role": "Colony resident", "portrait": DEFAULT_PORTRAIT},
 	{"id": "surveyor", "name": "Surveyor", "role": "Resource surveyor", "portrait": DEFAULT_PORTRAIT},
-	{"id": "blackstone_rep", "name": "Blackstone Representative", "role": "Corporate representative", "portrait": DEFAULT_PORTRAIT},
+	{"id": "moonrock_rep", "name": "Moonrock Representative", "role": "Corporate representative", "portrait": DEFAULT_PORTRAIT},
 	{"id": "smuggler", "name": "Smuggler", "role": "Informal oxygen trader", "portrait": DEFAULT_PORTRAIT},
 	{"id": "shift_supervisor", "name": "Shift Supervisor", "role": "Worker representative", "portrait": DEFAULT_PORTRAIT},
 	{"id": "resident", "name": "Resident", "role": "Colony resident", "portrait": DEFAULT_PORTRAIT},
 	{"id": "miner_rep", "name": "Miner Representative", "role": "Mining workforce representative", "portrait": DEFAULT_PORTRAIT},
-	{"id": "empire_rep", "name": "Empire Representative", "role": "Galaktik Empire representative", "portrait": DEFAULT_PORTRAIT}
+	{"id": "empire_rep", "name": "Empire Representative", "role": "Galactic Empire representative", "portrait": DEFAULT_PORTRAIT}
 ]
 
 
@@ -107,12 +107,12 @@ const BUILDINGS: Array[Dictionary] = [
 		"id": "skyscraper",
 		"name": "Skyscraper",
 		"category": "housing",
-		"owner": "Blackstone",
+		"owner": "Moonrock",
 		"cost": {"kristals": 80, "carbon": 75, "aluminum": 80, "oxygen": 40, "copper": 30, "iron": 25},
 		"morale_change": 5,
 		"housing_capacity": 200,
 		"output_per_week": 100,
-		"notes": "Blackstone-owned housing. Rent and settlement morale consequences are handled by game rules."
+		"notes": "Moonrock-owned housing. Rent and settlement morale consequences are handled by game rules."
 	},
 
 	{
@@ -301,7 +301,7 @@ const VILLAGER_QUESTS: Array[Dictionary] = [
 	{"id": "oxygen_leak", "character_id": "safety_engineer", "title": "Something's Hissing", "description": "The safety engineer detects an oxygen leak but can't tell which of three buildings it's coming from.", "objective": "Question the engineer and 2 residents, then seal the correct building", "deadline_weeks": 2, "reward": "Oxygen loss stopped and 5 Kristals", "objective_type": "investigate_and_repair", "reward_effects": {"kristals": 5}},
 	{"id": "rebellion_brewing", "character_id": "concerned_resident", "title": "Whispers in the Dark", "description": "A rebel sympathizer warns that a protest is being planned and morale is low.", "objective": "Raise morale above 60 or negotiate with the protest leaders", "deadline_weeks": 3, "reward": "Protest cancelled and +15 morale", "objective_type": "choice", "reward_effects": {"morale": 15}},
 	{"id": "new_deposit", "character_id": "surveyor", "title": "Strike It Rich", "description": "Surveyors found a Risium deposit, but a rival mining crew is already eyeing it.", "objective": "Build 1 Risium Harvester at the deposit", "deadline_weeks": 2, "reward": "+5 Risium per week", "objective_type": "build", "target": "risium_harvester", "amount": 1},
-	{"id": "landlord_offer", "character_id": "blackstone_rep", "title": "The Landlord's Offer", "description": "Blackstone will fund a Skyscraper if you let them raise rents. The settlements won't like it.", "objective": "Build 1 Skyscraper", "deadline_weeks": 6, "reward": "50 Kristals and +100 output, but -20 morale in the settlements", "objective_type": "choice_and_build", "target": "skyscraper", "amount": 1, "reward_effects": {"kristals": 50, "morale": -20}},
+	{"id": "landlord_offer", "character_id": "moonrock_rep", "title": "The Landlord's Offer", "description": "Moonrock will fund a Skyscraper if you let them raise rents. The settlements won't like it.", "objective": "Build 1 Skyscraper", "deadline_weeks": 6, "reward": "50 Kristals and +100 output, but -20 morale in the settlements", "objective_type": "choice_and_build", "target": "skyscraper", "amount": 1, "reward_effects": {"kristals": 50, "morale": -20}},
 	{"id": "underground_trade", "character_id": "smuggler", "title": "No Questions Asked", "description": "A smuggler offers cheap oxygen cylinders to the squatters. It's illegal, but it works.", "objective": "Decide to allow, shut down, or tax the smuggling operation", "deadline_weeks": 2, "reward": "Depends on your choice: +10 morale, +10 citizen trust, or 20 Kristals", "objective_type": "choice"},
 	{"id": "shift_burnout", "character_id": "shift_supervisor", "title": "Running on Empty", "description": "The shift supervisor says the workers are exhausted and a strike is likely.", "objective": "Build 1 Medium Shop or choose shorter shifts", "deadline_weeks": 3, "reward": "+15 morale and +10 output for 4 weeks", "objective_type": "choice", "reward_effects": {"morale": 15}},
 	{"id": "water_rations", "character_id": "resident", "title": "Dry Taps", "description": "Residents report that the water supply is running thin and tempers are rising.", "objective": "Place 2 water tiles using Oxygen and Hydrogen", "deadline_weeks": 3, "reward": "+10 morale and 5 Kristals from grateful shopkeepers", "objective_type": "terraform", "target": "place_water_tile", "amount": 2, "reward_effects": {"morale": 10, "kristals": 5}},
@@ -383,11 +383,11 @@ const QUEST_DIALOGUE: Dictionary = {
 		{"speaker": "Surveyor", "text": "Build a Risium Harvester there before they do. The deposit could support the colony for a long time."}
 	],
 	"landlord_offer": [
-		{"speaker": "Blackstone Representative", "text": "Blackstone is prepared to fund a new Skyscraper for the colony."},
+		{"speaker": "Moonrock Representative", "text": "Moonrock is prepared to fund a new Skyscraper for the colony."},
 		{"speaker": "You", "text": "What's the catch?"},
-		{"speaker": "Blackstone Representative", "text": "We would manage the building and adjust the rents to reflect its value."},
+		{"speaker": "Moonrock Representative", "text": "We would manage the building and adjust the rents to reflect its value."},
 		{"speaker": "You", "text": "The settlements won't accept a rent increase easily."},
-		{"speaker": "Blackstone Representative", "text": "That is a political concern. The funding offer is available if you approve the construction."}
+		{"speaker": "Moonrock Representative", "text": "That is a political concern. The funding offer is available if you approve the construction."}
 	],
 	"underground_trade": [
 		{"speaker": "Smuggler", "text": "You didn't hear this from me, but I can get oxygen cylinders to the outskirts for less."},
@@ -664,7 +664,7 @@ func make_risium_quest(week: int) -> Dictionary:
 		"id": "risium_quota_week_%d" % week,
 		"character_id": "empire_rep",
 		"title": "Company Risium Quota",
-		"description": "The Galaktik Empire requires a Risium delivery this week.",
+		"description": "The Galactic Empire requires a Risium delivery this week.",
 		"objective": "Deliver %d Risium" % amount,
 		"objective_type": "deliver",
 		"target": "risium",
