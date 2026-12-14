@@ -60,6 +60,7 @@ func _add_description(content: Control, player_class: Dictionary) -> void:
 	var description := Label.new()
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description.custom_minimum_size = Vector2(180, 0)
+	description.add_theme_font_size_override("font_size", 16)
 	description.text = "%s\nBonus: %s\n%s" % [
 		player_class.get("perk", ""),
 		ContentDB.format_cost(player_class.get("starting_bonus", {})),

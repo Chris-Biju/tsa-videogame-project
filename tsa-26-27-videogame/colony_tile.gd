@@ -17,6 +17,9 @@ const SELECTION_ART := "res://Assets/UI/selection_border.png"
 const DAMAGED_ART := "res://Assets/UI/condition_damaged.png"
 const UNSTABLE_ART := "res://Assets/UI/condition_unstable.png"
 
+## Shown instead of the ground on tiles that have not been bought yet.
+const LOCKED_ART := "res://Assets/Terrain/locked_tile.png"
+
 ## Building pictures already loaded and cropped, keyed by building id.
 static var _art_cache: Dictionary = {}
 
@@ -27,6 +30,7 @@ var terrain_name: String = "Flat"
 var building_id: String = ""
 var building_name: String = ""
 var building_status: String = ""
+var is_locked: bool = false
 
 var _building_visual = null
 
@@ -38,6 +42,17 @@ func _ready() -> void:
 	$SelectionBorder.visible = false
 	if ResourceLoader.exists(SELECTION_ART):
 		$SelectionBorder.texture = load(SELECTION_ART)
+
+
+## Locked tiles show the padlock picture; unlocked ones show the ground.
+func set_locked(value: bool) -> void:
+	if value == is_locked:
+		return
+	is_locked = value
+	if value and ResourceLoader.exists(LOCKED_ART):
+		$TerrainSprite.texture = load(LOCKED_ART)
+	else:
+		$TerrainSprite.texture = _make_ground_texture(terrain_texture)
 
 
 func set_selected(value: bool) -> void:

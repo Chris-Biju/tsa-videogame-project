@@ -43,6 +43,8 @@ var stats: Dictionary = {}
 ## The definition (cost, output, ...) always comes from ContentDB.
 var buildings: Array[Dictionary] = []
 var next_building_uid: int = 1
+## Tiles outside the starting open area that the player has bought.
+var bought_tiles: Array[Vector2i] = []
 var researched_techs: Array[String] = []
 var terraform_progress: float = 0.0
 
@@ -81,6 +83,7 @@ func start_new_game(class_id: String) -> void:
 	stats = player_class.get("starting_stats", {}).duplicate(true)
 
 	buildings.clear()
+	bought_tiles.clear()
 	next_building_uid = 1
 	researched_techs.clear()
 	terraform_progress = 0.0
@@ -166,6 +169,53 @@ func is_in_bounds(position: Vector2i) -> bool:
 		and position.x < ContentDB.MAP_COLUMNS and position.y < ContentDB.MAP_ROWS
 
 
+## True for the starting open area and for tiles the player has bought.
+func is_tile_unlocked(position: Vector2i) -> bool:
+	if not is_in_bounds(position):
+		return false
+	if position.x < ContentDB.OPEN_COLUMNS and position.y < ContentDB.OPEN_ROWS:
+		return true
+	return position in bought_tiles
+
+
+## What the next tile costs. It rises with every tile bought.
+func get_tile_price() -> Dictionary:
+	var price: Dictionary = ContentDB.TILE_PRICE_MATERIALS.duplicate()
+	price["kristals"] = ContentDB.TILE_PRICE_KRISTALS + ContentDB.TILE_PRICE_STEP * bought_tiles.size()
+	return price
+
+
+## Returns "" if the tile can be bought now, otherwise the reason it can't.
+func get_tile_buy_block_reason(position: Vector2i) -> String:
+	if not is_in_bounds(position):
+		return "That tile is outside the colony."
+	if is_tile_unlocked(position):
+		return "That tile is already open."
+	var next_to_open: bool = false
+	for offset in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if is_tile_unlocked(position + offset):
+			next_to_open = true
+	if not next_to_open:
+		return "Buy a tile next to your open land first."
+	var missing: Dictionary = get_missing_resources(get_tile_price())
+	if not missing.is_empty():
+		return "Need %s more." % ContentDB.format_cost(missing)
+	return ""
+
+
+## Request from the colony panel. Returns true if the tile was bought.
+func try_buy_tile(position: Vector2i) -> bool:
+	var reason: String = get_tile_buy_block_reason(position)
+	if reason != "":
+		notify(reason)
+		return false
+	_spend(get_tile_price())
+	bought_tiles.append(position)
+	notify("Bought a new tile.")
+	state_changed.emit()
+	return true
+
+
 func get_terrain(_position: Vector2i) -> String:
 	# Every tile is flat for now. Store per-tile terrain here when terrain rules exist.
 	return ContentDB.DEFAULT_TERRAIN
@@ -220,6 +270,8 @@ func get_build_block_reason(building_id: String, position: Vector2i) -> String:
 	if position != Vector2i(-1, -1):
 		if not is_in_bounds(position):
 			return "That tile is outside the colony."
+		if not is_tile_unlocked(position):
+			return "That tile is locked. Buy it first."
 		if not get_building_at(position).is_empty():
 			return "That tile already has a building."
 	var missing: Dictionary = get_missing_resources(definition.get("cost", {}))
@@ -296,7 +348,37 @@ func get_weekly_production() -> Dictionary:
 		var amount: int = _num(definition.get("production_per_week"))
 		if produced_resource != "" and amount > 0:
 			production[produced_resource] = int(production.get(produced_resource, 0)) + amount
+		# Buildings that make several resources at once (Factory) list them here.
+		var extra = definition.get("production")
+		if extra is Dictionary:
+			for resource_id in extra:
+				production[resource_id] = int(production.get(resource_id, 0)) + int(extra[resource_id])
 	return production
+
+
+## Runs the pumps and the CO2 Factory for one week and returns the terraform
+## progress they added. Pumps give "atmosphere_output"; a building with "inputs"
+## (the CO2 Factory) only works if it can pay them, and then pays them.
+func _run_terraformers() -> float:
+	var gained: float = 0.0
+	for instance in buildings:
+		if instance["status"] != STATUS_OPERATIONAL:
+			continue
+		var definition: Dictionary = ContentDB.get_building_by_id(instance["building_id"])
+		var output = definition.get("atmosphere_output")
+		var factory_output = definition.get("output")
+		if output == null and not (factory_output is Dictionary):
+			continue
+		var inputs = definition.get("inputs")
+		if inputs is Dictionary:
+			if not can_afford(inputs):
+				continue
+			_spend(inputs)
+		if output != null:
+			gained += float(output)
+		else:
+			gained += float(factory_output.get("co2", 0.0))
+	return gained
 
 
 # ---------------------------------------------------------------------------
@@ -537,6 +619,11 @@ func advance_week() -> Dictionary:
 	_add_resources(income)
 	report["income"] = income
 	lines.append("Income: %s" % ContentDB.format_cost(income))
+
+	var terraform_gain: float = _run_terraformers()
+	if terraform_gain > 0.0:
+		terraform_progress = minf(100.0, terraform_progress + terraform_gain)
+		lines.append("Terraforming: +%.1f (now %.1f of 100)." % [terraform_gain, terraform_progress])
 
 	# 2. Upkeep. Shortages hurt morale.
 	var upkeep: Dictionary = ContentDB.WEEKLY_UPKEEP

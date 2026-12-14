@@ -71,6 +71,8 @@ const CHARACTERS: Array[Dictionary] = [
 
 
 ## Building definitions. A cost or production value marked TBD was not provided yet.
+## Numbers come from the team balance sheet. Buildings that still say cost_tbd have
+## values filled in, but stay blocked until the game rules they need are coded.
 const BUILDINGS: Array[Dictionary] = [
 	{
 		"id": "small_home",
@@ -151,50 +153,48 @@ const BUILDINGS: Array[Dictionary] = [
 		"id": "resource_storage",
 		"name": "Resource Storage",
 		"category": "infrastructure",
-		"cost": {},
+		"cost": {"kristals": 30, "carbon": 12, "iron": 10, "copper": 4, "aluminum": 12},
 		"cost_tbd": true,
-		"storage_capacity": null
+		"storage_capacity": 100
 	},
 	{
 		"id": "factory",
 		"name": "Factory",
 		"category": "industry",
 		"purpose": "Produces terraforming materials.",
-		"cost": {},
-		"cost_tbd": true,
-		"production": "TBD"
+		"cost": {"kristals": 60, "carbon": 20, "iron": 15, "copper": 10, "aluminum": 15},
+		"production": {"hydrogen": 3, "nitrogen": 3}
 	},
 	{
 		"id": "bank",
 		"name": "Bank",
 		"category": "finance",
 		"purpose": "Increases economic output and offers loans.",
-		"cost": {},
-		"cost_tbd": true,
-		"output_per_week": null
+		"cost": {"kristals": 60, "carbon": 15, "iron": 10, "copper": 15, "aluminum": 10},
+		"output_per_week": 40
 	},
 	{
 		"id": "park",
 		"name": "Park",
 		"category": "morale",
-		"cost": {},
-		"cost_tbd": true,
-		"morale_change": null
+		"cost": {"kristals": 12, "carbon": 6, "oxygen": 3},
+		"morale_change": 8
 	},
 	{
 		"id": "garden",
 		"name": "Garden",
 		"category": "food_and_morale",
-		"cost": {},
-		"cost_tbd": true,
-		"production": "TBD"
+		"cost": {"kristals": 18, "carbon": 8, "oxygen": 3, "hydrogen": 4},
+		"resource_produced": "oxygen",
+		"production_per_week": 3,
+		"morale_change": 10
 	},
 	{
 		"id": "spaceport",
 		"name": "Spaceport",
 		"category": "expedition",
 		"purpose": "Enables expeditions for rare materials.",
-		"cost": {},
+		"cost": {"kristals": 150, "carbon": 40, "oxygen": 20, "iron": 30, "copper": 25, "aluminum": 35},
 		"cost_tbd": true
 	},
 
@@ -203,88 +203,79 @@ const BUILDINGS: Array[Dictionary] = [
 		"name": "Oxygen Harvester",
 		"category": "resource_gathering",
 		"resource_produced": "oxygen",
-		"cost": {},
-		"cost_tbd": true,
-		"production_per_week": null
+		"cost": {"kristals": 8, "carbon": 2, "aluminum": 2},
+		"production_per_week": 6
 	},
 	{
 		"id": "nitrogen_harvester",
 		"name": "Nitrogen Harvester",
 		"category": "resource_gathering",
 		"resource_produced": "nitrogen",
-		"cost": {},
-		"cost_tbd": true,
-		"production_per_week": null
+		"cost": {"kristals": 8, "carbon": 2, "aluminum": 2},
+		"production_per_week": 6
 	},
 	{
 		"id": "hydrogen_harvester",
 		"name": "Hydrogen Harvester",
 		"category": "resource_gathering",
 		"resource_produced": "hydrogen",
-		"cost": {},
-		"cost_tbd": true,
-		"production_per_week": null
+		"cost": {"kristals": 8, "carbon": 2, "aluminum": 2},
+		"production_per_week": 6
 	},
 	{
 		"id": "iron_harvester",
 		"name": "Iron Harvester",
 		"category": "resource_gathering",
 		"resource_produced": "iron",
-		"cost": {},
-		"cost_tbd": true,
-		"production_per_week": null
+		"cost": {"kristals": 8, "carbon": 2, "aluminum": 2},
+		"production_per_week": 6
 	},
 	{
 		"id": "copper_harvester",
 		"name": "Copper Harvester",
 		"category": "resource_gathering",
 		"resource_produced": "copper",
-		"cost": {},
-		"cost_tbd": true,
-		"production_per_week": null
+		"cost": {"kristals": 10, "carbon": 3, "iron": 2},
+		"production_per_week": 6
 	},
 	{
 		"id": "aluminum_harvester",
 		"name": "Aluminum Harvester",
 		"category": "resource_gathering",
 		"resource_produced": "aluminum",
-		"cost": {},
-		"cost_tbd": true,
-		"production_per_week": null
+		"cost": {"kristals": 10, "carbon": 3, "iron": 2},
+		"production_per_week": 6
 	},
 	{
 		"id": "risium_harvester",
 		"name": "Risium Harvester",
 		"category": "resource_gathering",
 		"resource_produced": "risium",
-		"cost": {},
-		"cost_tbd": true,
-		"production_per_week": null
+		"cost": {"kristals": 40, "carbon": 8, "iron": 5, "copper": 4, "aluminum": 4},
+		"production_per_week": 20
 	},
 	{
 		"id": "carbon_harvester",
 		"name": "Carbon Harvester",
 		"category": "resource_gathering",
 		"resource_produced": "carbon",
-		"cost": {},
-		"cost_tbd": true,
-		"production_per_week": null
+		"cost": {"kristals": 6, "iron": 2, "aluminum": 1},
+		"production_per_week": 8
 	},
 
-	{"id": "small_oxygen_pump", "name": "Small Oxygen Pump", "category": "terraforming", "cost": {}, "cost_tbd": true, "atmosphere_output": null},
-	{"id": "medium_oxygen_pump", "name": "Medium Oxygen Pump", "category": "terraforming", "cost": {}, "cost_tbd": true, "atmosphere_output": null},
-	{"id": "large_oxygen_pump", "name": "Large Oxygen Pump", "category": "terraforming", "cost": {}, "cost_tbd": true, "atmosphere_output": null},
-	{"id": "small_nitrogen_pump", "name": "Small Nitrogen Pump", "category": "terraforming", "cost": {}, "cost_tbd": true, "atmosphere_output": null},
-	{"id": "medium_nitrogen_pump", "name": "Medium Nitrogen Pump", "category": "terraforming", "cost": {}, "cost_tbd": true, "atmosphere_output": null},
-	{"id": "large_nitrogen_pump", "name": "Large Nitrogen Pump", "category": "terraforming", "cost": {}, "cost_tbd": true, "atmosphere_output": null},
+	{"id": "small_oxygen_pump", "name": "Small Oxygen Pump", "category": "terraforming", "cost": {"kristals": 25, "carbon": 10, "oxygen": 5, "iron": 5, "aluminum": 5}, "atmosphere_output": 0.3},
+	{"id": "medium_oxygen_pump", "name": "Medium Oxygen Pump", "category": "terraforming", "cost": {"kristals": 70, "carbon": 25, "oxygen": 12, "iron": 15, "copper": 8, "aluminum": 15}, "atmosphere_output": 0.7},
+	{"id": "large_oxygen_pump", "name": "Large Oxygen Pump", "category": "terraforming", "cost": {"kristals": 180, "carbon": 60, "oxygen": 30, "iron": 40, "copper": 25, "aluminum": 40}, "atmosphere_output": 1.6},
+	{"id": "small_nitrogen_pump", "name": "Small Nitrogen Pump", "category": "terraforming", "cost": {"kristals": 25, "carbon": 10, "nitrogen": 5, "iron": 5, "aluminum": 5}, "atmosphere_output": 0.3},
+	{"id": "medium_nitrogen_pump", "name": "Medium Nitrogen Pump", "category": "terraforming", "cost": {"kristals": 70, "carbon": 25, "nitrogen": 12, "iron": 15, "copper": 8, "aluminum": 15}, "atmosphere_output": 0.7},
+	{"id": "large_nitrogen_pump", "name": "Large Nitrogen Pump", "category": "terraforming", "cost": {"kristals": 180, "carbon": 60, "nitrogen": 30, "iron": 40, "copper": 25, "aluminum": 40}, "atmosphere_output": 1.6},
 	{
 		"id": "co2_factory",
 		"name": "CO2 Factory",
 		"category": "terraforming",
-		"cost": {},
-		"cost_tbd": true,
-		"inputs": {"carbon": null, "oxygen": null},
-		"output": {"co2": null}
+		"cost": {"kristals": 90, "carbon": 30, "oxygen": 10, "iron": 20, "copper": 15, "aluminum": 20},
+		"inputs": {"carbon": 4, "oxygen": 2},
+		"output": {"co2": 0.7}
 	}
 ]
 
@@ -294,15 +285,17 @@ const TERRAFORM_ACTIONS: Array[Dictionary] = [
 	{
 		"id": "place_water_tile",
 		"name": "Add Water Tile",
-		"cost": {},
+		"cost": {"oxygen": 12, "hydrogen": 12},
 		"cost_tbd": true,
+		"terraform_progress": 2,
 		"inputs": ["oxygen", "hydrogen"]
 	},
 	{
 		"id": "place_biomass_tile",
 		"name": "Add Biomass Tile",
-		"cost": {},
+		"cost": {"carbon": 10, "oxygen": 8, "hydrogen": 8, "nitrogen": 8},
 		"cost_tbd": true,
+		"terraform_progress": 3,
 		"inputs": ["carbon", "oxygen", "hydrogen", "nitrogen"]
 	},
 	{
@@ -527,9 +520,9 @@ const WEEKLY_EVENTS: Array[Dictionary] = [
 
 ## Placeholder research definitions; set costs and rules when the team designs the tech tree.
 const TECHNOLOGIES: Array[Dictionary] = [
-	{"id": "advanced_oxygen", "name": "Advanced Oxygen Systems", "description": "Unlocks improved Oxygen Pumps.", "cost": {}, "cost_tbd": true, "unlocks": ["medium_oxygen_pump", "large_oxygen_pump"]},
-	{"id": "atmospheric_engineering", "name": "Atmospheric Engineering", "description": "Unlocks more advanced atmospheric terraforming.", "cost": {}, "cost_tbd": true, "unlocks": ["co2_factory", "medium_nitrogen_pump", "large_nitrogen_pump"]},
-	{"id": "expedition_planning", "name": "Expedition Planning", "description": "Improves the colony's ability to fund and run expeditions.", "cost": {}, "cost_tbd": true, "unlocks": ["spaceport"]}
+	{"id": "advanced_oxygen", "name": "Advanced Oxygen Systems", "description": "Unlocks improved Oxygen Pumps.", "cost": {"kristals": 60, "iron": 8, "copper": 8}, "unlocks": ["medium_oxygen_pump", "large_oxygen_pump"]},
+	{"id": "atmospheric_engineering", "name": "Atmospheric Engineering", "description": "Unlocks more advanced atmospheric terraforming.", "cost": {"kristals": 120, "iron": 15, "copper": 15, "aluminum": 15}, "unlocks": ["co2_factory", "medium_nitrogen_pump", "large_nitrogen_pump"]},
+	{"id": "expedition_planning", "name": "Expedition Planning", "description": "Improves the colony's ability to fund and run expeditions.", "cost": {"kristals": 90, "carbon": 10, "copper": 10, "aluminum": 10}, "cost_tbd": true, "unlocks": ["spaceport"]}
 ]
 
 
@@ -593,8 +586,18 @@ const STARTING_STATE: Dictionary = {
 }
 
 ## Colony map size in tiles.
-const MAP_COLUMNS: int = 5
-const MAP_ROWS: int = 4
+const MAP_COLUMNS: int = 6
+const MAP_ROWS: int = 5
+
+## Only the top-left OPEN_COLUMNS x OPEN_ROWS tiles are open at the start. The
+## rest are bought one at a time, next to land that is already open.
+const OPEN_COLUMNS: int = 5
+const OPEN_ROWS: int = 4
+## The Nth bought tile costs TILE_PRICE_KRISTALS + TILE_PRICE_STEP * (tiles already
+## bought) Kristals, plus the materials below every time.
+const TILE_PRICE_KRISTALS: int = 40
+const TILE_PRICE_STEP: int = 20
+const TILE_PRICE_MATERIALS: Dictionary = {"carbon": 5, "iron": 3}
 const DEFAULT_TERRAIN: String = "Flat"
 
 ## Limited outside support from the Empire, received every week.

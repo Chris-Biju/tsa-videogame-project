@@ -8,6 +8,10 @@ signal building_chosen(building_id: String)
 signal cancelled
 
 const ColonyPanel = preload("res://colony_panel.gd")
+const ColonyTileScript = preload("res://colony_tile.gd")
+
+## Width of the building picture on each button, in pixels.
+const ICON_WIDTH := 56
 
 @onready var title_label: Label = $PanelContainer/VBoxContainer/TitleLabel
 @onready var building_list: VBoxContainer = $PanelContainer/VBoxContainer/Scroll/BuildingList
@@ -41,6 +45,11 @@ func _populate_buildings(tile_position: Vector2i) -> void:
 		var reason: String = GameState.get_build_block_reason(definition["id"], tile_position)
 		var button := Button.new()
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var art: Texture2D = ColonyTileScript._get_building_art(definition["id"])
+		if art != null:
+			button.icon = art
+			button.expand_icon = false
+			button.add_theme_constant_override("icon_max_width", ICON_WIDTH)
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		var effects: String = ", ".join(ColonyPanel.describe_building(definition).slice(1))
 		if definition.get("cost_tbd", false):

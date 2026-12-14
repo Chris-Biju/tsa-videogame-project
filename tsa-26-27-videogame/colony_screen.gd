@@ -28,6 +28,7 @@ func _ready() -> void:
 	colony_map.tile_selected.connect(_on_colony_map_tile_selected)
 	colony_panel.build_requested.connect(_on_build_requested)
 	colony_panel.repair_requested.connect(_on_repair_requested)
+	colony_panel.buy_requested.connect(_on_buy_requested)
 	build_menu.building_chosen.connect(_on_building_chosen)
 	quests_button.pressed.connect(navigate_requested.emit.bind("quests"))
 	research_button.pressed.connect(navigate_requested.emit.bind("tech"))
@@ -75,6 +76,10 @@ func _on_build_requested() -> void:
 func _on_building_chosen(building_id: String) -> void:
 	# GameState checks cost, unlocks and the tile, then emits state_changed.
 	GameState.try_place_building(building_id, selected_position)
+
+
+func _on_buy_requested() -> void:
+	GameState.try_buy_tile(selected_position)
 
 
 func _on_repair_requested() -> void:

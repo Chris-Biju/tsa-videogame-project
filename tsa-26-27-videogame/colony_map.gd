@@ -30,6 +30,7 @@ func _ready() -> void:
 func refresh() -> void:
 	for row in tiles:
 		for tile in row:
+			tile.set_locked(not GameState.is_tile_unlocked(tile.tile_position))
 			tile.terrain_name = GameState.get_terrain(tile.tile_position)
 			var instance: Dictionary = GameState.get_building_at(tile.tile_position)
 			if instance.is_empty():
